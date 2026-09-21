@@ -11,6 +11,7 @@
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
@@ -42,6 +43,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.migrate
+    # Explicit even though "no" is Docker's default: this is a one-shot runner that MUST exit
+    # and stay exited. `unless-stopped` restarts a container on any exit, including a clean 0 —
+    # if it ever landed here by copy-paste it would re-run migrations in an infinite loop. This
+    # line is a guard against that future edit, not a behaviour change today.
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
@@ -57,6 +63,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
+    restart: unless-stopped
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -76,6 +83,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
+    restart: unless-stopped
     depends_on:
       - api
     ports:
