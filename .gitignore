@@ -51,3 +51,8 @@ tracker.md
 zakat.md
 frontend-solid.md
 .claude/
+architecture.drawio
+docker-architecture.drawio
+
+## Editor/tool backups, never wanted in the repo (e.g. tracker.md.bak).
+*.bak
